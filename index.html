@@ -232,7 +232,7 @@ let S={score:0,streak:0,cat:"all",round:0,q:null,opts:[],picked:null,mode:"speak
 let cur=null;
 let VO=[];const lv=()=>{try{VO=speechSynthesis.getVoices()}catch(e){}};try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
 let VK="man";try{VK=localStorage.getItem("voiceKind")||"man"}catch(e){}
-const VP={man:{pitch:.92,rate:.9,claude:"rounded"},boy:{pitch:1.45,rate:1.05,claude:"glassy"},woman:{pitch:1.1,rate:.95,claude:"buttery"},girl:{pitch:1.6,rate:1,claude:"airy"}};
+const VP={man:{pitch:1,rate:.85,claude:"rounded"},boy:{pitch:1.3,rate:.9,claude:"glassy"},woman:{pitch:1.2,rate:.88,claude:"buttery"},girl:{pitch:1.45,rate:.9,claude:"airy"}};
 const MALE=/male(?!.*female)|david|mark|guy|james|daniel|fred|alex|hamed|naayf|tarik|maged|-x-.*(iol|iom|tpd)/i,FEMALE=/female|zira|samantha|susan|hazel|aria|jenny|hoda|salma|laila|zariyah|google/i;
 function devVoice(lang){const pre=lang==="ar"?"ar":"en";const vs=VO.filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(pre));
   const want=VK==="man"?MALE:FEMALE,g=vs.filter(v=>want.test(v.name)&&!(VK==="man"&&FEMALE.test(v.name)&&!/male/i.test(v.name)));
