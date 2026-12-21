@@ -31,6 +31,8 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;flex:1 1 220px;font-
 .stats{display:flex;gap:8px}
 .chip{background:rgb(0 0 0/.22);border-radius:999px;padding:6px 14px;font-weight:700;font-size:16px;white-space:nowrap}
 .chip b{color:var(--sun)}
+.vsel{display:flex;align-items:center;gap:6px}
+.vsel select{font:inherit;font-weight:700;color:#3a2a00;background:var(--sun);border:0;border-radius:999px;padding:6px 10px;min-height:40px;font-size:16px}
 .cats{max-width:760px;margin:0 auto;padding:6px 16px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .cats button{flex:none;background:rgb(255 255 255/.14);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
 .cats button[aria-pressed=true]{background:var(--sun);color:#3a2a00}
@@ -96,6 +98,14 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 <body>
 <header>
   <h1>اسمع، شوف، واختار</h1>
+  <label class="chip vsel">الصوت
+    <select id="voiceSel" aria-label="اختار الصوت">
+      <option value="man">👨 رجّال</option>
+      <option value="boy">👦 ولد صغير</option>
+      <option value="woman">👩 حرمة</option>
+      <option value="girl">👧 بنت</option>
+    </select>
+  </label>
   <div class="stats">
     <span class="chip">النقاط <b id="score">0</b></span>
     <span class="chip">🔥 <b id="streak">0</b></span>
@@ -221,9 +231,15 @@ let S={score:0,streak:0,cat:"all",round:0,q:null,opts:[],picked:null,mode:"speak
 // ---- sound: recorded clips first, device voice as backup ----
 let cur=null;
 let VO=[];const lv=()=>{try{VO=speechSynthesis.getVoices()}catch(e){}};try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+let VK="man";try{VK=localStorage.getItem("voiceKind")||"man"}catch(e){}
+const VP={man:{pitch:.75,rate:.95,claude:"rounded"},boy:{pitch:1.45,rate:1.05,claude:"glassy"},woman:{pitch:1.1,rate:.95,claude:"buttery"},girl:{pitch:1.6,rate:1,claude:"airy"}};
+const MALE=/male(?!.*female)|david|mark|guy|james|daniel|fred|alex|hamed|naayf|tarik|maged|-x-.*(iol|iom|tpd)/i,FEMALE=/female|zira|samantha|susan|hazel|aria|jenny|hoda|salma|laila|zariyah|google/i;
 function devVoice(lang){const pre=lang==="ar"?"ar":"en";const vs=VO.filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(pre));
+  const want=VK==="man"?MALE:FEMALE,g=vs.filter(v=>want.test(v.name)&&!(VK==="man"&&FEMALE.test(v.name)&&!/male/i.test(v.name)));
+  const pickFrom=g.length?g:vs;
+  return pickFrom.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-")))||pickFrom[0];
   return vs.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-"))&&/google/i.test(v.name))||vs.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-")))||vs[0]}
-function devSay(text,lang,v){try{const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=lang==="en"?.8:.9;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+function devSay(text,lang,v){try{const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;const P=VP[VK]||VP.man;u.pitch=P.pitch;u.rate=(lang==="en"?.8:.9)*P.rate;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
 function tts(text,lang){
   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-SA":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
@@ -233,7 +249,7 @@ let T=null,D=null,listening=false;
 let finalTxt="";
 function play(file,text,lang){
   if(T){try{T.stop()}catch(e){}
-    T.speak(text,{language:lang,rate:lang==="en"?.85:1}).catch(()=>clip(file,text,lang));return}
+    T.speak(text,{language:lang,voice:(VP[VK]||VP.man).claude,rate:lang==="en"?.85:1}).catch(()=>clip(file,text,lang));return}
   try{cur&&cur.pause()}catch(e){}
   const v=devVoice(lang);if(v&&devSay(text,lang,v))return;
   clip(file,text,lang);
@@ -361,6 +377,7 @@ function micClick(){
   try{T&&T.stop()}catch(e){}try{cur&&cur.pause()}catch(e){}
   D.start().catch(err=>{const c=err&&err.code||err;$("mhint").textContent=c==="not_granted"?"ما سمحت للميكروفون، فما أقدر أسمعك.":"ما اشتغل الميكروفون، جرّب مرة ثانية."});
 }
+{const vsel=$("voiceSel");vsel.value=VK;vsel.addEventListener("change",()=>{VK=vsel.value;try{localStorage.setItem("voiceKind",VK)}catch(e){}sayWord(W[S.q],"en")})}
 $("typeF").addEventListener("submit",e=>{e.preventDefault();typed(true)});
 $("said").addEventListener("input",()=>typed(false));
 document.addEventListener("click",e=>{
