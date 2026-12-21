@@ -233,7 +233,7 @@ function play(file,text,lang){
 function clip(file,text,lang){
   try{cur&&cur.pause()}catch(e){}
   try{
-    const a=new Audio("a/"+file+".mp3");cur=a;
+    const a=new Audio((location.hostname==="htmlpreview.github.io"?"https://raw.githubusercontent.com/khrbtbwk-ai/engilsh-game/main/a/":"a/")+file+".mp3");cur=a;
     const p=a.play();
     if(p&&p.catch)p.catch(()=>tts(text,lang));
   }catch(e){tts(text,lang)}
