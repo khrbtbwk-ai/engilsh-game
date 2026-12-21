@@ -44,6 +44,33 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 .stats{flex-wrap:wrap}
 .pic.pop{animation:pop .45s}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.back{display:inline-flex;align-items:center;min-height:44px;border-radius:999px;padding:6px 16px;margin:0 0 12px;background:rgb(0 0 0/.22);color:#fff;font-weight:700}
+.sh{color:#fff;font-size:26px;margin:4px 0 12px}.sub{color:rgb(255 255 255/.88);margin:-4px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;border-radius:24px;padding:16px;min-height:150px;color:#1c1300;box-shadow:0 6px 0 rgb(0 0 0/.18)}
+.tile b{font-size:20px;line-height:1.2}.tile small{font-size:14px;opacity:.85}.ti{font-size:40px;line-height:1}
+.t1{background:#ffd166}.t2{background:#9be7c4}.t3{background:#a9d1ff}.t4{background:#ffb3a7}
+.pr{font-style:normal;font-weight:800;font-size:14px;margin-top:auto;background:rgb(255 255 255/.6);border-radius:999px;padding:2px 10px}
+.lvs{background:var(--panel);border-radius:22px;padding:14px;margin-bottom:12px}
+.lvs h3{margin:0 0 10px;font-size:19px}
+.lvrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.lvb{border-radius:18px;min-height:86px;background:var(--enbg);color:var(--en);font-weight:800;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lvb small{font-size:14px;letter-spacing:1px}.lvb.done{background:light-dark(#e3f7ea,#12321f);color:var(--ok)}
+.lvb:disabled{opacity:.45;cursor:not-allowed}
+.lvtag{margin:0 0 10px;font-weight:800;color:var(--soft)}
+.lchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.lchips button{flex:none;background:rgb(255 255 255/.14);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.lchips button[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+.fcw{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;flex-wrap:wrap}
+.fcw b{font-size:36px;color:var(--en)}.fcw span{font-size:28px;color:var(--ar);font-weight:700}
+.fcs{background:light-dark(#f3ecdc,#1d2f28);border-radius:16px;padding:10px 14px;font-size:18px}
+.cnt{align-self:center;font-weight:700;color:var(--soft)}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mc{aspect-ratio:1;border-radius:18px;background:var(--en);color:#fff;font-size:26px;font-weight:800;display:grid;place-items:center;box-shadow:0 4px 0 rgb(0 0 0/.2);padding:4px}
+.mc.open,.mc.ok{background:var(--panel);color:var(--ink)}.mc.ok{outline:4px solid var(--ok);opacity:.75}
+.mc .e{font-size:44px}.mc .w{font-family:"Fredoka",sans-serif;font-size:20px;direction:ltr}
+.finc{text-align:center}.big{font-size:60px;letter-spacing:6px}.finc h2{font-size:28px;margin:6px 0}
+.finc .ghost{margin-top:10px;width:100%}
 .recrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .rec{min-height:44px;border-radius:14px;font-weight:700;font-size:15px;background:light-dark(#efe7d4,#22332c)}
 .del{min-height:40px;border-radius:12px;font-size:14px;font-weight:700;color:var(--bad);background:transparent;border:2px dashed var(--bad)}
@@ -104,7 +131,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 </head>
 <body>
 <header>
-  <h1>اسمع، شوف، وانطق</h1>
+  <h1>تعلّم إنجليزي</h1>
   <label class="chip vsel">الصوت
     <select id="voiceSel" aria-label="اختار الصوت">
       <option value="man">👨 رجّال</option>
@@ -119,10 +146,67 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
     <span class="chip">📚 تعلمت <b id="lcount">0</b>/<b id="ltotal">0</b></span>
   </div>
 </header>
-<nav class="cats" id="cats" aria-label="المواضيع"></nav>
+<nav class="cats" id="cats" aria-label="المواضيع" hidden></nav>
 <main>
-  <div class="card" id="card">
-    <div class="modes" role="group" aria-label="طريقة اللعب">
+  <button type="button" class="back" id="back" hidden>→ رجوع للمراحل</button>
+  <section id="home" class="scr">
+    <h2 class="sh">اختار المرحلة</h2>
+    <div class="tiles">
+      <button type="button" class="tile t1" data-go="learn"><span class="ti">📖</span><b>تعلّم</b><small>شوف الكلمات واسمعها قبل ما تلعب</small></button>
+      <button type="button" class="tile t2" data-sec="basics"><span class="ti">🧱</span><b>مراحل الأساسيات</b><small>تحيات، العائلة، الأرقام</small><i class="pr" id="prBasics"></i></button>
+      <button type="button" class="tile t3" data-sec="words"><span class="ti">🔤</span><b>مراحل الكلمات</b><small>حيوانات، أكل، المدرسة، والمزيد</small><i class="pr" id="prWords"></i></button>
+      <button type="button" class="tile t4" data-go="games"><span class="ti">🎮</span><b>ألعاب</b><small>طابق الصور، اسمع واختار، تدريب حر</small></button>
+    </div>
+  </section>
+  <section id="lvl" class="scr" hidden>
+    <h2 class="sh" id="lvlT"></h2>
+    <p class="sub">كل مرحلة فيها 5 كلمات تقريباً. خلّص المرحلة عشان تفتح اللي بعدها، وجيب الكلمات صح من أول مرة عشان تاخذ ⭐⭐⭐</p>
+    <div id="lvlList"></div>
+  </section>
+  <section id="games" class="scr" hidden>
+    <h2 class="sh">ألعاب</h2>
+    <div class="tiles">
+      <button type="button" class="tile t3" data-go="match"><span class="ti">🃏</span><b>طابق الصور</b><small>طابق كل صورة مع كلمتها الإنجليزية</small></button>
+      <button type="button" class="tile t1" data-free="pick"><span class="ti">👂</span><b>اسمع واختار</b><small>تسمع الكلمة وتختار الصح</small></button>
+      <button type="button" class="tile t2" data-free="speak"><span class="ti">🎤</span><b>تدريب حر</b><small>انطق كلمات من أي موضوع</small></button>
+    </div>
+  </section>
+  <section id="learn" class="scr" hidden>
+    <h2 class="sh">تعلّم الكلمات</h2>
+    <div class="lchips" id="lcats"></div>
+    <div class="card fc">
+      <div class="pic" id="lpic"><span id="lemoji"></span></div>
+      <div class="fcw"><b class="en" id="len"></b><span id="lar"></span></div>
+      <div class="hear">
+        <button type="button" class="listen" id="lsEn">🔊 اسمع إنجليزي</button>
+        <button type="button" class="listen ar" id="lsAr">🔊 اسمع عربي</button>
+      </div>
+      <p class="fcs"><span class="en" id="lse"></span><br><span id="lsa"></span></p>
+      <div class="row">
+        <button type="button" class="ghost" id="lprev">→ السابقة</button>
+        <span class="cnt" id="lcnt"></span>
+        <button type="button" class="ghost" id="lnext">التالية ←</button>
+      </div>
+    </div>
+  </section>
+  <section id="match" class="scr" hidden>
+    <h2 class="sh">طابق الصور</h2>
+    <p class="sub" id="mmsg">اقلب بطاقتين: صورة وكلمتها بالإنجليزي.</p>
+    <div class="mgrid" id="mgrid"></div>
+    <button type="button" class="next" id="mnew">لعبة جديدة 🔄</button>
+  </section>
+  <section id="fin" class="scr" hidden>
+    <div class="card finc">
+      <div class="big" id="fstars"></div>
+      <h2 id="ftitle"></h2>
+      <p id="fmsg"></p>
+      <button type="button" class="next" id="fnext"></button>
+      <button type="button" class="ghost" id="fagain">عيد المرحلة</button>
+    </div>
+  </section>
+  <div class="card scr" id="card" hidden>
+    <p class="lvtag" id="lvtag" hidden></p>
+    <div class="modes" id="modes" role="group" aria-label="طريقة اللعب">
       <button type="button" data-mode="pick" aria-pressed="false">أختار الجواب</button>
       <button type="button" data-mode="speak" aria-pressed="true">🎤 أنطقها أنا</button>
     </div>
@@ -345,8 +429,8 @@ function learned(id){LEARN.add(id);saveProg()}
 let AC=null;function tone(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,196]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.25);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.3)})}catch(e){}}
 function party(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=$("pic");for(let i=0;i<14;i++){const sp=document.createElement("span");sp.className="cf";sp.textContent=["⭐","🎉","✨","💚"][i%4];sp.style.left=(10+Math.random()*80)+"%";sp.style.animationDelay=(Math.random()*.3)+"s";box.appendChild(sp);setTimeout(()=>sp.remove(),1400)}}
 function newRound(speak){
-  const p=pool(),fresh=p.filter(w=>!LEARN.has(w.id)&&w.id!==S.q);
-  let q;if(fresh.length&&Math.random()<.8)q=fresh[Math.random()*fresh.length|0];else do{q=p[Math.random()*p.length|0]}while(p.length>1&&S.q===q.id);
+  const p=S.lv?LIVE.filter(w=>w.c===W[S.lv.words[0]].c):pool(),fresh=p.filter(w=>!LEARN.has(w.id)&&w.id!==S.q);
+  let q;if(S.lv)q=W[S.lv.words[S.lv.i]];else if(fresh.length&&Math.random()<.8)q=fresh[Math.random()*fresh.length|0];else do{q=p[Math.random()*p.length|0]}while(p.length>1&&S.q===q.id);
   const others=shuffle(p.filter(w=>w.id!==q.id)).slice(0,3);
   if(others.length<3)others.push(...shuffle(LIVE.filter(w=>w.id!==q.id&&!others.includes(w))).slice(0,3-others.length));
   S.q=q.id;S.opts=shuffle([q,...others]).map(w=>w.id);S.picked=null;S.said="";S.hint=0;S.tries=0;S.round++;stopMic();
@@ -355,6 +439,8 @@ function newRound(speak){
 }
 
 function render(){setTimeout(recUI,0);$("rechint").textContent="";
+  $("lvtag").hidden=!S.lv;if(S.lv){const l=LV[S.lv.id];$("lvtag").textContent=CNAME[l.cat]+" · مرحلة "+l.n+" · كلمة "+(S.lv.i+1)+" من "+S.lv.words.length}
+  $("modes").hidden=!!S.lv;
   $("cats").innerHTML=CATS.map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join("");
   $("score").textContent=S.score;$("streak").textContent=S.streak;$("lcount").textContent=LIVE.filter(w=>LEARN.has(w.id)).length;$("ltotal").textContent=LIVE.length;
   $("bar").style.width=Math.min(100,(S.streak%10)*10)+"%";
@@ -389,14 +475,14 @@ function render(){setTimeout(recUI,0);$("rechint").textContent="";
       <button type="button" class="e en" data-sent="en">${spk}${esc(q.se)}</button>
       <button type="button" class="a" data-sent="ar">${spk}${esc(q.sa)}</button>
     </div>
-    <button type="button" class="next" id="next">الكلمة الجاية ←</button>`;
+    <button type="button" class="next" id="next">${S.lv&&S.lv.i+1>=S.lv.words.length?"خلّص المرحلة 🏁":"الكلمة الجاية ←"}</button>`;
 }
 
 function pick(id){
   if(S.picked!==null)return;
   S.picked=id;
   const ok=id===S.q;
-  if(ok){S.score+=10;S.streak++;learned(W[S.q].id);tone(true);party()}else{S.streak=0;tone(false);saveProg()}
+  if(ok){S.score+=10;S.streak++;learned(W[S.q].id);if(S.lv)S.lv.first++;tone(true);party()}else{S.streak=0;tone(false);saveProg()}
   render();
   const q=W[S.q];
   sayWord(q,"en");
@@ -417,7 +503,7 @@ function matches(heard,target){
 }
 function check(){
   const q=W[S.q];S.said=finalTxt.trim();$("heard").textContent=S.said;
-  if(matches(S.said,q.en)){stopMic();S.picked=S.q;S.score+=10+(S.tries===0?5:0);S.streak++;learned(q.id);tone(true);party();try{document.activeElement.blur()}catch(e){}render();sayWord(q,"en");$("next")?.focus({preventScroll:true})}
+  if(matches(S.said,q.en)){stopMic();S.picked=S.q;S.score+=10+(S.tries===0?5:0);S.streak++;learned(q.id);if(S.lv&&S.tries===0)S.lv.first++;tone(true);party();try{document.activeElement.blur()}catch(e){}render();sayWord(q,"en");$("next")?.focus({preventScroll:true})}
   else{S.tries++;tone(false);$("mhint").textContent="قريب! اسمعها من الزر الأزرق فوق وجرّب مرة ثانية.";}
 }
 let kb=false;
@@ -463,7 +549,7 @@ document.addEventListener("click",e=>{
   if(b.id==="recEn"||b.id==="recAr")return recClick(b.dataset.l);
   if(b.id==="delEn"||b.id==="delAr"){delRec(rk(W[S.q].id,b.dataset.l));$("rechint").textContent="🗑️ انحذف التسجيل. الحين تسمع صوت الجوال، وتقدر تسجّل من جديد.";recUI();return}
   if(b.id==="listen"||b.id==="listenAr")return sayWord(W[S.q],b.dataset.l);
-  if(b.id==="next")return newRound(true);
+  if(b.id==="next"){if(S.lv){S.lv.i++;if(S.lv.i>=S.lv.words.length)return finishLevel()}return newRound(true)}
   if(b.id==="mic")return micClick();
   if(b.id==="hint"){S.hint=Math.min(S.hint+1,W[S.q].en.length);return render()}
   if(b.id==="reveal"){stopMic();S.picked=-1;S.streak=0;saveProg();render();sayWord(W[S.q],"en");return}
@@ -474,11 +560,68 @@ document.addEventListener("click",e=>{
   if(b.dataset.pick)return pick(+b.dataset.pick);
 });
 
+// ===== stages =====
+const SEC={basics:{t:"مراحل الأساسيات",cats:["greet","family","numbers"]},words:{t:"مراحل الكلمات",cats:["animals","food","school","home","body","colors","nature","actions"]}};
+const CNAME=Object.fromEntries(CATS);
+const LV={};// id -> {sec,cat,n,words}
+for(const [sk,sec] of Object.entries(SEC))for(const c of sec.cats){const ws=LIVE.filter(w=>w.c===c);for(let i=0;i*5<ws.length;i++){const ch=ws.slice(i*5,i*5+5);if(ch.length<3&&i>0){LV[c+"-"+(i-1)].words.push(...ch.map(w=>w.id));continue}LV[c+"-"+i]={sec:sk,cat:c,n:i+1,words:ch.map(w=>w.id)}}}
+let STARS={};try{STARS=JSON.parse(localStorage.getItem("stars")||"{}")}catch(e){}
+const saveStars=()=>{try{localStorage.setItem("stars",JSON.stringify(STARS))}catch(e){}};
+const secLv=sk=>Object.entries(LV).filter(([,l])=>l.sec===sk);
+const BACK={card:()=>S.lv?"lvl":"games",fin:()=>"lvl",match:()=>"games"};
+function go(name){$("back").dataset.to=(BACK[name]||(()=>"home"))();for(const el of document.querySelectorAll(".scr"))el.hidden=el.id!==name;$("back").hidden=name==="home";$("cats").hidden=!(name==="card"&&S.free);try{speechSynthesis.cancel()}catch(e){}if(name!=="card")stopMic();scrollTo(0,0);if(name==="home")homeUI()}
+function homeUI(){for(const [sk,id] of [["basics","prBasics"],["words","prWords"]]){const l=secLv(sk);$(id).textContent="⭐ "+l.reduce((a,[k])=>a+(STARS[k]|0),0)+" / "+l.length*3}}
+let curSec="basics";
+function lvlUI(sk){curSec=sk;$("lvlT").textContent=SEC[sk].t;
+  let prevDone=true;
+  $("lvlList").innerHTML=SEC[sk].cats.map(c=>{const ls=secLv(sk).filter(([,l])=>l.cat===c);prevDone=true;
+    return `<div class="lvs"><h3>${CNAME[c]}</h3><div class="lvrow">${ls.map(([k,l])=>{const st=STARS[k]|0,open=prevDone;prevDone=st>0;
+      return `<button type="button" class="lvb ${st?"done":""}" data-lv="${k}" ${open?"":"disabled"}>${open?"":"🔒 "}${l.n}<small>${"⭐".repeat(st)}${"☆".repeat(3-st)}</small></button>`}).join("")}</div></div>`}).join("");
+  go("lvl")}
+function startLevel(k){const l=LV[k];S.free=false;S.lv={id:k,words:shuffle(l.words),i:0,first:0};S.mode="speak";go("card");newRound(false)}
+function finishLevel(){const L=S.lv,n=L.words.length,st=L.first>=n?3:L.first>=Math.ceil(n*.6)?2:1;
+  STARS[L.id]=Math.max(STARS[L.id]|0,st);saveStars();
+  const keys=secLv(LV[L.id].sec).map(([k])=>k),nx=keys[keys.indexOf(L.id)+1];
+  $("fstars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+  $("ftitle").textContent=st===3?"بطل! خلصت المرحلة بدون غلط 🏆":st===2?"ممتاز! خلصت المرحلة 👏":"خلصت المرحلة! 💪";
+  $("fmsg").textContent="جبت "+L.first+" من "+n+" صح من أول مرة."+(st<3?" عيدها عشان تاخذ 3 نجوم.":"");
+  $("fnext").textContent=nx?"المرحلة الجاية ←":"رجوع للمراحل";$("fnext").dataset.nx=nx||"";
+  $("fagain").dataset.lv=L.id;S.lv=null;tone(true);go("fin")}
+// learn flashcards
+let LC="greet",LI=0;
+function learnUI(){const ws=LIVE.filter(w=>w.c===LC);LI=(LI+ws.length)%ws.length;const w=ws[LI];
+  $("lcats").innerHTML=CATS.filter(([k])=>k!=="all").map(([k,n])=>`<button type="button" data-lc="${k}" aria-pressed="${k===LC}">${n}</button>`).join("");
+  $("lemoji").textContent=w.e;$("len").textContent=w.en;$("lar").textContent=w.ar;$("lse").textContent=w.se;$("lsa").textContent=w.sa;$("lcnt").textContent=(LI+1)+" / "+ws.length;
+  const pic=$("lpic");pic.classList.remove("pop");void pic.offsetWidth;pic.classList.add("pop");return w}
+// memory match
+let MG=[],MO=[],MLOCK=false,MT=0;
+function matchNew(){const ws=shuffle(LIVE).slice(0,6);MG=shuffle(ws.flatMap(w=>[{id:w.id,k:"e"},{id:w.id,k:"w"}])).map(c=>({...c,open:false,ok:false}));MO=[];MT=0;$("mmsg").textContent="اقلب بطاقتين: صورة وكلمتها بالإنجليزي.";matchUI()}
+function matchUI(){$("mgrid").innerHTML=MG.map((c,i)=>{const w=W[c.id],show=c.open||c.ok;return `<button type="button" class="mc ${c.ok?"ok":c.open?"open":""}" data-mc="${i}" aria-label="بطاقة">${show?(c.k==="e"?`<span class="e">${w.e}</span>`:`<span class="w">${esc(w.en)}</span>`):"?"}</button>`}).join("")}
+function matchClick(i){const c=MG[i];if(MLOCK||c.open||c.ok)return;c.open=true;MO.push(i);if(c.k==="w")sayWord(W[c.id],"en");matchUI();
+  if(MO.length<2)return;MT++;const [a,b]=MO.map(j=>MG[j]);
+  if(a.id===b.id&&a.k!==b.k){a.ok=b.ok=true;a.open=b.open=false;MO=[];tone(true);sayWord(W[a.id],"en");matchUI();
+    if(MG.every(x=>x.ok)){$("mmsg").textContent="🎉 خلصتها في "+MT+" محاولة!";S.score+=20;saveProg();render0()}}
+  else{MLOCK=true;setTimeout(()=>{a.open=b.open=false;MO=[];MLOCK=false;matchUI()},900)}}
+function render0(){$("score").textContent=S.score}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="back"){const t=b.dataset.to||"home";S.lv=null;return t==="lvl"?lvlUI(curSec):go(t)}
+  if(b.dataset.sec)return lvlUI(b.dataset.sec);
+  if(b.dataset.lv)return startLevel(b.dataset.lv);
+  if(b.dataset.go==="learn"){go("learn");learnUI();return}
+  if(b.dataset.go==="games")return go("games");
+  if(b.dataset.go==="match"){go("match");matchNew();return}
+  if(b.dataset.free){S.free=true;S.lv=null;S.mode=b.dataset.free;go("card");newRound(S.mode==="pick");return}
+  if(b.dataset.lc){LC=b.dataset.lc;LI=0;learnUI();return}
+  if(b.id==="lprev"){LI--;learnUI();return}
+  if(b.id==="lnext"){LI++;sayWord(learnUI(),"en");return}
+  if(b.id==="lsEn"||b.id==="lsAr"){const w=LIVE.filter(x=>x.c===LC)[LI];return sayWord(w,b.id==="lsEn"?"en":"ar")}
+  if(b.dataset.mc)return matchClick(+b.dataset.mc);
+  if(b.id==="mnew")return matchNew();
+  if(b.id==="fnext"){const nx=b.dataset.nx;return nx?startLevel(nx):lvlUI(curSec)}
+  if(b.id==="fagain")return startLevel(b.dataset.lv);
+});
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{
-  if(d&&typeof d.score==="number"&&W[d.q]&&Array.isArray(d.opts)&&d.opts.every(i=>W[i])){S={...S,...d};render()}
-  else newRound(false);
-};
+const start=d=>{S.lv=null;S.free=false;newRound(false);go("home")};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
