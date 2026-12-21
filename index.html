@@ -46,6 +46,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .recrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .rec{min-height:44px;border-radius:14px;font-weight:700;font-size:15px;background:light-dark(#efe7d4,#22332c)}
+.del{min-height:40px;border-radius:12px;font-size:14px;font-weight:700;color:var(--bad);background:transparent;border:2px dashed var(--bad)}
 .rec.on{background:var(--bad);color:#fff}.rec.has{outline:2px solid var(--ok)}
 .hear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .listen.ar{background:var(--ar);color:#fff}
@@ -136,6 +137,8 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
     <div class="recrow" id="recrow">
       <button type="button" class="rec" id="recEn" data-l="en"></button>
       <button type="button" class="rec" id="recAr" data-l="ar"></button>
+      <button type="button" class="del" id="delEn" data-l="en" hidden>🗑️ احذف تسجيل الإنجليزي</button>
+      <button type="button" class="del" id="delAr" data-l="ar" hidden>🗑️ احذف تسجيل العربي</button>
     </div>
     <p class="hint" id="rechint"></p>
     <p class="q" id="qt"></p>
@@ -305,6 +308,7 @@ function clip(file,text,lang){
 let DB=null;const MY=new Map();
 function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open("eg-rec",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
 (async()=>{try{DB=await idb();const tx=DB.transaction("rec");const st=tx.objectStore("rec");const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){MY.set(c.key,c.value);c.continue()}else recUI()}}catch(e){}})();
+function delRec(k){MY.delete(k);try{DB&&DB.transaction("rec","readwrite").objectStore("rec").delete(k)}catch(e){}}
 function saveRec(k,blob){MY.set(k,blob);try{DB&&DB.transaction("rec","readwrite").objectStore("rec").put(blob,k)}catch(e){}}
 function playMine(k){const b=MY.get(k);if(!b)return false;try{T&&T.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.pause()}catch(e){}
   try{const a=new Audio(URL.createObjectURL(b));cur=a;a.play().catch(()=>{});return true}catch(e){return false}}
@@ -312,7 +316,7 @@ let MR=null,recKey=null,recTimer=null;
 const VNAME={man:"الرجّال",boy:"الولد",woman:"الحرمة",girl:"البنت"};
 const rk=(id,l)=>VK+":"+id+"-"+l;
 function recUI(){const q=W[S.q];if(!q)return;for(const [id,l,n] of [["recEn","en","إنجليزي"],["recAr","ar","عربي"]]){const b=$(id),k=rk(q.id,l),on=MR&&recKey===k;
-  b.classList.toggle("on",!!on);b.classList.toggle("has",MY.has(k));b.textContent=on?"⏹️ وقّف التسجيل":(MY.has(k)?"🎙️ عيد صوت "+VNAME[VK]+" "+n:"🎙️ سجّل صوت "+VNAME[VK]+" "+n)}}
+  b.classList.toggle("on",!!on);b.classList.toggle("has",MY.has(k));$(id==="recEn"?"delEn":"delAr").hidden=!MY.has(k)||!!on;b.textContent=on?"⏹️ وقّف التسجيل":(MY.has(k)?"🎙️ عيد صوت "+VNAME[VK]+" "+n:"🎙️ سجّل صوت "+VNAME[VK]+" "+n)}}
 async function recClick(l){
   const q=W[S.q],k=rk(q.id,l);
   if(MR){const same=recKey===k;try{MR.stop()}catch(e){}if(same)return}
@@ -456,6 +460,7 @@ $("said").addEventListener("input",()=>typed(false));
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="recEn"||b.id==="recAr")return recClick(b.dataset.l);
+  if(b.id==="delEn"||b.id==="delAr"){delRec(rk(W[S.q].id,b.dataset.l));$("rechint").textContent="🗑️ انحذف التسجيل. الحين تسمع صوت الجوال، وتقدر تسجّل من جديد.";recUI();return}
   if(b.id==="listen"||b.id==="listenAr")return sayWord(W[S.q],b.dataset.l);
   if(b.id==="next")return newRound(true);
   if(b.id==="mic")return micClick();
