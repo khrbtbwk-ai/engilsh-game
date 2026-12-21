@@ -39,6 +39,9 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;flex:1 1 220px;font-
 main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 .card{background:var(--panel);border-radius:28px;padding:18px;box-shadow:0 14px 40px rgb(0 0 0/.25)}
 .pic{position:relative;display:grid;place-items:center;height:clamp(170px,34vh,260px);border-radius:20px;background:radial-gradient(circle at 50% 40%,light-dark(#fff7d6,#2b3d2f),light-dark(#ffe08a,#1c2a22));font-size:clamp(96px,22vh,150px);line-height:1;user-select:none}
+.pic{overflow:hidden}.cf{position:absolute;top:-30px;font-size:28px;animation:fall 1.3s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(300px) rotate(240deg);opacity:0}}
+.stats{flex-wrap:wrap}
 .pic.pop{animation:pop .45s}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .recrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
@@ -100,7 +103,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 </head>
 <body>
 <header>
-  <h1>اسمع، شوف، واختار</h1>
+  <h1>اسمع، شوف، وانطق</h1>
   <label class="chip vsel">الصوت
     <select id="voiceSel" aria-label="اختار الصوت">
       <option value="man">👨 رجّال</option>
@@ -112,6 +115,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
   <div class="stats">
     <span class="chip">النقاط <b id="score">0</b></span>
     <span class="chip">🔥 <b id="streak">0</b></span>
+    <span class="chip">📚 تعلمت <b id="lcount">0</b>/<b id="ltotal">0</b></span>
   </div>
 </header>
 <nav class="cats" id="cats" aria-label="المواضيع"></nav>
@@ -226,9 +230,35 @@ const W = [
  ["nature","🌳","tree","شجرة","The tree is tall.","الشجرة طويلة."],
  ["nature","🌊","sea","بحر","We swim in the sea.","نسبح في البحر."],
  ["nature","🏜️","desert","صحراء","The desert is hot.","الصحراء حارة."],
+ ["greet","👋","hello","مرحبا","Hello, my friend!","مرحبا يا صاحبي!"],
+ ["greet","🙏","thank you","شكرا","Thank you very much.","شكرا جزيلا."],
+ ["greet","🌅","good morning","صباح الخير","Good morning, teacher.","صباح الخير يا أستاذ."],
+ ["greet","🌃","good night","تصبح على خير","Good night, mom.","تصبحين على خير يا ماما."],
+ ["greet","👍","yes","نعم","Yes, I can.","إيه، أقدر."],
+ ["greet","👎","no","لا","No, thank you.","لا، شكرا."],
+ ["greet","😔","sorry","آسف","I am sorry.","أنا آسف."],
+ ["greet","🚶","goodbye","مع السلامة","Goodbye, see you tomorrow.","مع السلامة، أشوفك بكرة."],
+ ["family","👨","father","أب","My father is tall.","أبوي طويل."],
+ ["family","👩","mother","أم","I love my mother.","أحب أمي."],
+ ["family","👦","brother","أخ","My brother is ten.","أخوي عمره عشر سنين."],
+ ["family","👧","sister","أخت","My sister likes cats.","أختي تحب القطط."],
+ ["family","👶","baby","بيبي","The baby is sleeping.","البيبي نايم."],
+ ["family","👴","grandfather","جد","My grandfather is kind.","جدي طيب."],
+ ["family","👵","grandmother","جدة","My grandmother makes kabsa.","جدتي تطبخ كبسة."],
+ ["family","🧑‍🤝‍🧑","friend","صاحب","He is my friend.","هو صاحبي."],
+ ["numbers","1️⃣","one","واحد","I have one cat.","عندي قطة وحدة."],
+ ["numbers","2️⃣","two","اثنين","I have two eyes.","عندي عينين."],
+ ["numbers","3️⃣","three","ثلاثة","Three apples, please.","ثلاث تفاحات لو سمحت."],
+ ["numbers","4️⃣","four","أربعة","A car has four wheels.","السيارة فيها أربع كفرات."],
+ ["numbers","5️⃣","five","خمسة","I have five fingers.","عندي خمس أصابع."],
+ ["numbers","6️⃣","six","ستة","I wake up at six.","أصحى الساعة ستة."],
+ ["numbers","7️⃣","seven","سبعة","A week has seven days.","الأسبوع فيه سبعة أيام."],
+ ["numbers","8️⃣","eight","ثمانية","I go to school at eight.","أروح المدرسة الساعة ثمانية."],
+ ["numbers","9️⃣","nine","تسعة","My brother is nine.","أخوي عمره تسع سنين."],
+ ["numbers","🔟","ten","عشرة","I can count to ten.","أقدر أعد لعشرة."],
 ].map(([c,e,en,ar,se,sa],i)=>({id:i,c,e,en,ar,se,sa}));
 
-const CATS=[["all","الكل"],["animals","حيوانات"],["food","أكل"],["school","المدرسة"],["home","البيت"],["body","الجسم"],["actions","أفعال"],["colors","ألوان"],["nature","الطبيعة"]];
+const CATS=[["all","الكل"],["greet","تحيات"],["family","العائلة"],["numbers","أرقام"],["animals","حيوانات"],["food","أكل"],["school","المدرسة"],["home","البيت"],["body","الجسم"],["actions","أفعال"],["colors","ألوان"],["nature","الطبيعة"]];
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -299,9 +329,16 @@ const saySent=(w,l)=>play(w.id+(l==="en"?"-se":"-sa"),l==="en"?w.se:w.sa,l);
 function pool(){return S.cat==="all"?W:W.filter(w=>w.c===S.cat)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 
+let LEARN=new Set();try{LEARN=new Set(JSON.parse(localStorage.getItem("learned")||"[]"))}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem("progress")||"null");if(sv){S.score=sv.score|0;S.best=sv.best|0}}catch(e){}
+function saveProg(){S.best=Math.max(S.best|0,S.streak);try{localStorage.setItem("progress",JSON.stringify({score:S.score,best:S.best}));localStorage.setItem("learned",JSON.stringify([...LEARN]))}catch(e){}}
+function learned(id){LEARN.add(id);saveProg()}
+// sounds + celebration
+let AC=null;function tone(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,196]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.25);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.3)})}catch(e){}}
+function party(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=$("pic");for(let i=0;i<14;i++){const sp=document.createElement("span");sp.className="cf";sp.textContent=["⭐","🎉","✨","💚"][i%4];sp.style.left=(10+Math.random()*80)+"%";sp.style.animationDelay=(Math.random()*.3)+"s";box.appendChild(sp);setTimeout(()=>sp.remove(),1400)}}
 function newRound(speak){
-  const p=pool();
-  let q;do{q=p[Math.random()*p.length|0]}while(p.length>1&&S.q===q.id&&p.length>1);
+  const p=pool(),fresh=p.filter(w=>!LEARN.has(w.id)&&w.id!==S.q);
+  let q;if(fresh.length&&Math.random()<.8)q=fresh[Math.random()*fresh.length|0];else do{q=p[Math.random()*p.length|0]}while(p.length>1&&S.q===q.id);
   const others=shuffle(p.filter(w=>w.id!==q.id)).slice(0,3);
   if(others.length<3)others.push(...shuffle(W.filter(w=>w.id!==q.id&&!others.includes(w))).slice(0,3-others.length));
   S.q=q.id;S.opts=shuffle([q,...others]).map(w=>w.id);S.picked=null;S.said="";S.hint=0;S.tries=0;S.round++;stopMic();
@@ -311,7 +348,7 @@ function newRound(speak){
 
 function render(){setTimeout(recUI,0);$("rechint").textContent="";
   $("cats").innerHTML=CATS.map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join("");
-  $("score").textContent=S.score;$("streak").textContent=S.streak;
+  $("score").textContent=S.score;$("streak").textContent=S.streak;$("lcount").textContent=LEARN.size;$("ltotal").textContent=W.length;
   $("bar").style.width=Math.min(100,(S.streak%10)*10)+"%";
   const q=W[S.q];
   $("emoji").textContent=q.e;
@@ -351,7 +388,7 @@ function pick(id){
   if(S.picked!==null)return;
   S.picked=id;
   const ok=id===S.q;
-  if(ok){S.score+=10;S.streak++}else{S.streak=0}
+  if(ok){S.score+=10;S.streak++;learned(W[S.q].id);tone(true);party()}else{S.streak=0;tone(false);saveProg()}
   render();
   const q=W[S.q];
   sayWord(q,"en");
@@ -360,8 +397,10 @@ function pick(id){
 
 const norm=t=>t.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
 function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const ALIAS={no:["know","now"],two:["to","too"],four:["for"],eight:["ate"],one:["won"],sea:["see"],eye:["i","aye"],ear:["here"],sun:["son"],red:["read"],read:["red","reed"],"wake up":["wakeup"],"thank you":["thanks","thank u"],hello:["hi","hallo"],sorry:["so sorry"],baby:["bb"],tooth:["truth"]};
 function matches(heard,target){
   const h=norm(heard),t=norm(target);if(!h)return false;
+  if((ALIAS[t]||[]).some(a=>(" "+h+" ").includes(" "+a+" ")))return true;
   if((" "+h+" ").includes(" "+t+" "))return true;
   const hw=h.split(" "),tw=t.split(" "),n=tw.length;
   for(let i=0;i+n<=hw.length;i++){const g=hw.slice(i,i+n).join(" ");if(lev(g,t)<=(t.length>=7?2:t.length>=4?1:0))return true;
@@ -370,8 +409,8 @@ function matches(heard,target){
 }
 function check(){
   const q=W[S.q];S.said=finalTxt.trim();$("heard").textContent=S.said;
-  if(matches(S.said,q.en)){stopMic();S.picked=S.q;S.score+=10+(S.tries===0?5:0);S.streak++;try{document.activeElement.blur()}catch(e){}render();sayWord(q,"en");$("next")?.focus({preventScroll:true})}
-  else{S.tries++;$("mhint").textContent="قريب! اسمعها من الزر الأزرق فوق وجرّب مرة ثانية.";}
+  if(matches(S.said,q.en)){stopMic();S.picked=S.q;S.score+=10+(S.tries===0?5:0);S.streak++;learned(q.id);tone(true);party();try{document.activeElement.blur()}catch(e){}render();sayWord(q,"en");$("next")?.focus({preventScroll:true})}
+  else{S.tries++;tone(false);$("mhint").textContent="قريب! اسمعها من الزر الأزرق فوق وجرّب مرة ثانية.";}
 }
 let kb=false;
 function useKeyboard(){kb=true;if(location.hostname.endsWith("github.io"))$("openOut").hidden=true;$("typeF").hidden=false;$("mic").hidden=true;$("heard").hidden=true;const i=$("said");i.value="";i.focus()}
@@ -418,7 +457,7 @@ document.addEventListener("click",e=>{
   if(b.id==="next")return newRound(true);
   if(b.id==="mic")return micClick();
   if(b.id==="hint"){S.hint=Math.min(S.hint+1,W[S.q].en.length);return render()}
-  if(b.id==="reveal"){stopMic();S.picked=-1;S.streak=0;render();sayWord(W[S.q],"en");return}
+  if(b.id==="reveal"){stopMic();S.picked=-1;S.streak=0;saveProg();render();sayWord(W[S.q],"en");return}
   if(b.dataset.mode){S.mode=b.dataset.mode;return newRound(false)}
   if(b.dataset.cat){S.cat=b.dataset.cat;return newRound(true)}
   if(b.dataset.say)return sayWord(W[+b.dataset.say],b.dataset.l);
