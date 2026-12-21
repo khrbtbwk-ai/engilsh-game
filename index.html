@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة الكلمات الإنجليزية</title>
+<meta name="claude:search" content="لعبة لتعلم الإنجليزي للمبتدئين: تظهر صورة وتسمع الكلمة بالإنجليزي أو بالعربي، وتختار الإجابة من خيارات مكتوبة بالإنجليزي والعربي، أو تنطق الكلمة بصوتك في الميكروفون واللعبة تقول لك صح أو غلط. A picture vocabulary quiz with spoken English and Arabic, like a flashcard game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#1f7a5a,#0d2f24);
+--panel:light-dark(#fffaf0,#16241f);
+--ink:light-dark(#14231d,#eef6f1);
+--soft:light-dark(#5d6b65,#a9bdb4);
+--en:light-dark(#1d5fd1,#7fb1ff);
+--enbg:light-dark(#e6efff,#1a2b4a);
+--ar:light-dark(#b35a00,#ffb466);
+--arbg:light-dark(#fff0dc,#3a2a16);
+--sun:#ffc93c;--ok:#18a058;--bad:#e0453a;
+--line:light-dark(#e7dfcd,#2a3b34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+.en{font-family:"Fredoka","Segoe UI",sans-serif;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{max-width:760px;margin:0 auto;padding:16px 16px 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#fff}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;flex:1 1 220px;font-weight:800}
+.stats{display:flex;gap:8px}
+.chip{background:rgb(0 0 0/.22);border-radius:999px;padding:6px 14px;font-weight:700;font-size:16px;white-space:nowrap}
+.chip b{color:var(--sun)}
+.cats{max-width:760px;margin:0 auto;padding:6px 16px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cats button{flex:none;background:rgb(255 255 255/.14);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.cats button[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+main{max-width:760px;margin:0 auto;padding:0 16px 32px}
+.card{background:var(--panel);border-radius:28px;padding:18px;box-shadow:0 14px 40px rgb(0 0 0/.25)}
+.pic{position:relative;display:grid;place-items:center;height:clamp(170px,34vh,260px);border-radius:20px;background:radial-gradient(circle at 50% 40%,light-dark(#fff7d6,#2b3d2f),light-dark(#ffe08a,#1c2a22));font-size:clamp(96px,22vh,150px);line-height:1;user-select:none}
+.pic.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.hear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.listen.ar{background:var(--ar);color:#fff}
+.listen{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--en);color:#fff;border-radius:999px;padding:8px 16px;min-height:48px;font-weight:700;font-size:17px;box-shadow:0 4px 0 rgb(0 0 0/.2)}
+.q{margin:14px 4px 10px;font-weight:700;font-size:19px}
+.q small{display:block;color:var(--soft);font-weight:500;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{border:3px solid var(--line);border-radius:20px;overflow:hidden;display:grid;grid-template-rows:auto auto auto;background:var(--panel);transition:border-color .2s,transform .2s}
+.opt .say{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px;font-weight:700;font-size:20px}
+.opt .say.e{background:var(--enbg);color:var(--en)}
+.opt .say.a{background:var(--arbg);color:var(--ar)}
+.opt .say svg{flex:none;opacity:.8}
+.opt .pick{min-height:46px;font-weight:700;font-size:16px;color:var(--soft);border-top:2px dashed var(--line)}
+.opt .pick:hover{background:light-dark(#f3ecdc,#1d2f28);color:var(--ink)}
+.opt.right{border-color:var(--ok);transform:scale(1.02)}
+.opt.right .pick{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);opacity:.6}
+.opt.wrong .pick{background:var(--bad);color:#fff}
+.done .opt .pick{pointer-events:none}
+.res{margin-top:14px;border-radius:20px;padding:14px 16px;display:none}
+.res.show{display:block}
+.res.good{background:light-dark(#e3f7ea,#12321f)}
+.res.bad{background:light-dark(#fde7e4,#3a1714)}
+.res h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.sent{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.sent button{display:flex;align-items:center;gap:6px;border-radius:14px;padding:8px 14px;min-height:44px;font-weight:600;text-align:start}
+.sent .e{background:var(--enbg);color:var(--en);font-size:18px}
+.sent .a{background:var(--arbg);color:var(--ar)}
+.next{width:100%;min-height:54px;border-radius:16px;background:var(--sun);color:#3a2a00;font-weight:800;font-size:20px;box-shadow:0 4px 0 #c99a12}
+.next:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a12}
+.tip{color:rgb(255 255 255/.85);font-size:14px;text-align:center;margin:14px 0 0}
+.stars{height:10px;border-radius:99px;background:rgb(0 0 0/.12);overflow:hidden;margin:0 0 14px}
+.stars i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:light-dark(#efe7d4,#0f1b17);border-radius:18px;padding:5px;margin-bottom:14px}
+.modes button{min-height:46px;border-radius:14px;font-weight:800;font-size:17px;color:var(--soft)}
+.modes button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 2px 6px rgb(0 0 0/.15)}
+.speak{display:none;text-align:center;padding:6px 0}
+.mode-speak .speak{display:block}.mode-speak .opts{display:none}
+.mic{width:112px;height:112px;border-radius:50%;background:var(--bad);color:#fff;display:inline-grid;place-items:center;box-shadow:0 6px 0 #a3261d;margin:4px auto 10px}
+.mic.on{animation:pulse 1.1s infinite;background:#ff5b4f}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(224 69 58/.6)}100%{box-shadow:0 0 0 22px rgb(224 69 58/0)}}
+.heard{min-height:56px;border-radius:16px;background:light-dark(#f3ecdc,#1d2f28);padding:10px 14px;font-size:22px;font-weight:600;margin:0 0 10px}
+.heard:empty::before{content:"هنا يطلع اللي قلته";color:var(--soft);font-size:16px;font-family:"Baloo Bhaijaan 2",sans-serif}
+.type{margin:0 0 10px}.trow{display:flex;gap:8px;margin-top:6px}
+.trow input{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;padding:0 14px;text-align:left}
+.trow input:focus{outline:3px solid var(--sun);border-color:transparent}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ghost{min-height:44px;border-radius:14px;padding:6px 16px;font-weight:700;background:light-dark(#efe7d4,#22332c)}
+.hint{color:var(--soft);font-size:15px;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+@media(max-width:420px){.opt .say{font-size:18px}.opts{gap:8px}}
+@media(prefers-reduced-motion:reduce){.pic.pop{animation:none}.opt{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>اسمع، شوف، واختار</h1>
+  <div class="stats">
+    <span class="chip">النقاط <b id="score">0</b></span>
+    <span class="chip">🔥 <b id="streak">0</b></span>
+  </div>
+</header>
+<nav class="cats" id="cats" aria-label="المواضيع"></nav>
+<main>
+  <div class="card" id="card">
+    <div class="modes" role="group" aria-label="طريقة اللعب">
+      <button type="button" data-mode="pick" aria-pressed="false">أختار الجواب</button>
+      <button type="button" data-mode="speak" aria-pressed="true">🎤 أنطقها أنا</button>
+    </div>
+    <div class="stars" aria-hidden="true"><i id="bar"></i></div>
+    <div class="pic" id="pic" role="img" aria-label="صورة الكلمة">
+      <span id="emoji"></span>
+    </div>
+    <div class="hear">
+      <button class="listen" id="listen" type="button" data-l="en"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg> اسمع إنجليزي</button>
+      <button class="listen ar" id="listenAr" type="button" data-l="ar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg> اسمع عربي</button>
+    </div>
+    <p class="q" id="qt"></p>
+    <div class="opts" id="opts"></div>
+    <div class="speak" id="speak">
+      <button type="button" class="mic" id="mic" aria-label="اضغط وانطق الكلمة بالإنجليزي"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
+      <div class="heard en" id="heard" aria-live="polite"></div>
+      <form class="type" id="typeF" hidden>
+        <p class="hint">على الجوال: اضغط في المربع، وبعدين اضغط زر المايك 🎤 اللي في الكيبورد وانطق الكلمة.</p>
+        <div class="trow"><input id="said" class="en" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="tap here and speak" aria-label="انطق أو اكتب الكلمة بالإنجليزي"><button type="submit" class="ghost">تحقّق</button></div>
+      </form>
+      <div class="row">
+        <button type="button" class="ghost" id="hint">💡 تلميح</button>
+        <button type="button" class="ghost" id="reveal">ما عرفت، وريني</button>
+      </div>
+      <p class="hint" id="mhint"></p>
+    </div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+  <p class="tip">ما تسمع صوت؟ ارفع الصوت، وإذا جوالك آيفون تأكد إن زر الصامت (على جنب الجوال) مو مفعّل.</p>
+</main>
+
+<script>
+{
+const W = [
+ // cat, emoji, en, ar, sentence en, sentence ar
+ ["animals","🐱","cat","قطة","I have a cat.","عندي قطة."],
+ ["animals","🐶","dog","كلب","The dog is big.","الكلب كبير."],
+ ["animals","🐪","camel","جمل","The camel lives in the desert.","الجمل يعيش في الصحراء."],
+ ["animals","🐎","horse","حصان","The horse runs fast.","الحصان يركض بسرعة."],
+ ["animals","🐦","bird","طير","The bird can fly.","الطير يقدر يطير."],
+ ["animals","🐟","fish","سمكة","I like fish.","أحب السمك."],
+ ["animals","🦁","lion","أسد","The lion is strong.","الأسد قوي."],
+ ["animals","🐘","elephant","فيل","The elephant is very big.","الفيل كبير مرة."],
+ ["animals","🐑","sheep","خروف","The sheep is white.","الخروف أبيض."],
+ ["animals","🐔","chicken","دجاجة","The chicken eats rice.","الدجاجة تاكل رز."],
+ ["food","🍚","rice","رز","I eat rice every day.","آكل رز كل يوم."],
+ ["food","🍞","bread","خبز","I want bread, please.","أبي خبز لو سمحت."],
+ ["food","🍎","apple","تفاحة","The apple is red.","التفاحة حمراء."],
+ ["food","🍌","banana","موزة","I like bananas.","أحب الموز."],
+ ["food","🥛","milk","حليب","I drink milk.","أشرب حليب."],
+ ["food","💧","water","ماء","I drink water.","أشرب ماء."],
+ ["food","☕","coffee","قهوة","I drink coffee in the morning.","أشرب قهوة الصبح."],
+ ["food","🍳","egg","بيضة","I eat eggs for breakfast.","آكل بيض في الفطور."],
+ ["food","🍉","watermelon","حبحب","Watermelon is sweet.","الحبحب حلو."],
+ ["food","🌴","dates","تمر","We eat dates in Ramadan.","ناكل تمر في رمضان."],
+ ["school","🏫","school","مدرسة","I go to school.","أروح المدرسة."],
+ ["school","📚","book","كتاب","Open your book.","افتح كتابك."],
+ ["school","✏️","pencil","قلم رصاص","I write with a pencil.","أكتب بقلم رصاص."],
+ ["school","🎒","bag","شنطة","My bag is heavy.","شنطتي ثقيلة."],
+ ["school","👨‍🏫","teacher","أستاذ","My teacher is nice.","أستاذي طيب."],
+ ["school","🪑","chair","كرسي","Sit on the chair.","اجلس على الكرسي."],
+ ["school","💻","computer","كمبيوتر","I play on the computer.","ألعب على الكمبيوتر."],
+ ["school","📏","ruler","مسطرة","I need a ruler.","أحتاج مسطرة."],
+ ["home","🏠","house","بيت","This is my house.","هذا بيتي."],
+ ["home","🚪","door","باب","Close the door.","سكّر الباب."],
+ ["home","🛏️","bed","سرير","I sleep in my bed.","أنام في سريري."],
+ ["home","📱","phone","جوال","Where is my phone?","وين جوالي؟"],
+ ["home","🔑","key","مفتاح","I lost my key.","ضيّعت مفتاحي."],
+ ["home","🚗","car","سيارة","My father has a car.","أبوي عنده سيارة."],
+ ["home","🕰️","clock","ساعة","The clock is on the wall.","الساعة على الجدار."],
+ ["home","🪟","window","شباك","Open the window.","افتح الشباك."],
+ ["body","👁️","eye","عين","I have two eyes.","عندي عينين."],
+ ["body","👂","ear","أذن","I hear with my ears.","أسمع بأذني."],
+ ["body","👃","nose","خشم","This is my nose.","هذا خشمي."],
+ ["body","👄","mouth","فم","Open your mouth.","افتح فمك."],
+ ["body","✋","hand","يد","Wash your hands.","اغسل يدينك."],
+ ["body","🦶","foot","رجل","My foot hurts.","رجلي توجعني."],
+ ["body","🦷","tooth","سن","Brush your teeth.","فرّش أسنانك."],
+ ["body","💪","arm","ذراع","My arm is strong.","ذراعي قوية."],
+ ["actions","😴","sleep","ينام","I sleep at night.","أنام في الليل."],
+ ["actions","🍽️","eat","ياكل","I eat with my family.","آكل مع أهلي."],
+ ["actions","🏃","run","يركض","I run in the park.","أركض في الحديقة."],
+ ["actions","⚽","play football","يلعب كورة","I like playing football.","أحب ألعب كورة."],
+ ["actions","✍️","write","يكتب","I write my name.","أكتب اسمي."],
+ ["actions","📖","read","يقرا","I read a book.","أقرا كتاب."],
+ ["actions","🏊","swim","يسبح","I can swim.","أقدر أسبح."],
+ ["actions","🧼","wash","يغسل","I wash my face.","أغسل وجهي."],
+ ["actions","⏰","wake up","يصحى","I wake up early.","أصحى بدري."],
+ ["colors","🔴","red","أحمر","The apple is red.","التفاحة حمراء."],
+ ["colors","🔵","blue","أزرق","The sky is blue.","السماء زرقاء."],
+ ["colors","🟢","green","أخضر","The tree is green.","الشجرة خضراء."],
+ ["colors","🟡","yellow","أصفر","The sun is yellow.","الشمس صفراء."],
+ ["colors","⚫","black","أسود","My bag is black.","شنطتي سوداء."],
+ ["colors","⚪","white","أبيض","The milk is white.","الحليب أبيض."],
+ ["colors","🟠","orange","برتقالي","I like orange.","أحب البرتقالي."],
+ ["nature","☀️","sun","شمس","The sun is hot.","الشمس حارة."],
+ ["nature","🌙","moon","قمر","I see the moon.","أشوف القمر."],
+ ["nature","⭐","star","نجمة","The star is bright.","النجمة لامعة."],
+ ["nature","🌧️","rain","مطر","I love the rain.","أحب المطر."],
+ ["nature","🌳","tree","شجرة","The tree is tall.","الشجرة طويلة."],
+ ["nature","🌊","sea","بحر","We swim in the sea.","نسبح في البحر."],
+ ["nature","🏜️","desert","صحراء","The desert is hot.","الصحراء حارة."],
+].map(([c,e,en,ar,se,sa],i)=>({id:i,c,e,en,ar,se,sa}));
+
+const CATS=[["all","الكل"],["animals","حيوانات"],["food","أكل"],["school","المدرسة"],["home","البيت"],["body","الجسم"],["actions","أفعال"],["colors","ألوان"],["nature","الطبيعة"]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const spk='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+
+let S={score:0,streak:0,cat:"all",round:0,q:null,opts:[],picked:null,mode:"speak",said:"",hint:0,tries:0};
+
+// ---- sound: recorded clips first, device voice as backup ----
+let cur=null;
+function tts(text,lang){
+  try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-SA":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+let T=null,D=null,listening=false;
+(async()=>{try{T=await window.claude?.use?.("tts")}catch(e){}})();
+(async()=>{try{D=await window.claude?.use?.("dictation");if(D){D.onPartial(({text})=>{if(listening)$("heard").textContent=text});D.onFinal(({text})=>{if(listening){finalTxt+=" "+text;check()}});D.onState(({state})=>{listening=state==="listening";$("mic").classList.toggle("on",listening);if(!listening&&finalTxt.trim()==="")$("mhint").textContent="ما سمعت شي، اضغط الميكروفون وجرّب مرة ثانية."})}}catch(e){}})();
+let finalTxt="";
+function play(file,text,lang){
+  if(T){try{T.stop()}catch(e){}
+    T.speak(text,{language:lang,rate:lang==="en"?.85:1}).catch(()=>clip(file,text,lang));return}
+  clip(file,text,lang);
+}
+function clip(file,text,lang){
+  try{cur&&cur.pause()}catch(e){}
+  try{
+    const a=new Audio("a/"+file+".mp3");cur=a;
+    const p=a.play();
+    if(p&&p.catch)p.catch(()=>tts(text,lang));
+  }catch(e){tts(text,lang)}
+}
+const sayWord=(w,l)=>play(w.id+"-"+l,l==="en"?w.en:w.ar,l);
+const saySent=(w,l)=>play(w.id+(l==="en"?"-se":"-sa"),l==="en"?w.se:w.sa,l);
+
+function pool(){return S.cat==="all"?W:W.filter(w=>w.c===S.cat)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function newRound(speak){
+  const p=pool();
+  let q;do{q=p[Math.random()*p.length|0]}while(p.length>1&&S.q===q.id&&p.length>1);
+  const others=shuffle(p.filter(w=>w.id!==q.id)).slice(0,3);
+  if(others.length<3)others.push(...shuffle(W.filter(w=>w.id!==q.id&&!others.includes(w))).slice(0,3-others.length));
+  S.q=q.id;S.opts=shuffle([q,...others]).map(w=>w.id);S.picked=null;S.said="";S.hint=0;S.tries=0;S.round++;stopMic();
+  render();
+  if(speak&&S.mode==="pick")sayWord(q,"en");
+}
+
+function render(){
+  $("cats").innerHTML=CATS.map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join("");
+  $("score").textContent=S.score;$("streak").textContent=S.streak;
+  $("bar").style.width=Math.min(100,(S.streak%10)*10)+"%";
+  const q=W[S.q];
+  $("emoji").textContent=q.e;
+  const pic=$("pic");pic.classList.remove("pop");void pic.offsetWidth;pic.classList.add("pop");
+  const done=S.picked!==null,sp=S.mode==="speak";
+  $("card").classList.toggle("done",done);
+  $("card").classList.toggle("mode-speak",sp);
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode));
+  $("qt").innerHTML=sp?(kb?'انطق اسم هذي الصورة بالإنجليزي 🎤<small>تقدر تسمعها أول من الأزرار فوق.</small>':'انطق اسم هذي الصورة بالإنجليزي 🎤<small>اضغط الميكروفون الأحمر وقل الكلمة بصوتك. تقدر تسمعها أول من الأزرار فوق.</small>'):'وش اسم هذي الصورة بالإنجليزي؟<small>اضغط على أي كلمة عشان تسمعها، وبعدين اضغط «هذي الإجابة».</small>';
+  $("heard").textContent=S.said;
+  $("mhint").textContent=S.hint?("تبدأ بـ «"+q.en.slice(0,S.hint)+"…» وفيها "+q.en.replace(/ /g,"").length+" حروف"):"";
+  if(kb){$("typeF").hidden=false;$("mic").hidden=true;$("heard").hidden=true;if(!done&&$("said").dataset.r!=S.round){$("said").value="";$("said").dataset.r=S.round}}
+  $("said").disabled=done;
+  $("mic").disabled=done;$("hint").disabled=done;$("reveal").disabled=done;
+  $("opts").innerHTML=S.opts.map(id=>{const w=W[id];
+    const cls=done?(id===S.q?"right":id===S.picked?"wrong":""):"";
+    return `<div class="opt ${cls}">
+      <button type="button" class="say e en" data-say="${id}" data-l="en" aria-label="اسمع ${esc(w.en)} بالإنجليزي">${spk}${esc(w.en)}</button>
+      <button type="button" class="say a" data-say="${id}" data-l="ar" aria-label="اسمع ${esc(w.ar)} بالعربي">${spk}${esc(w.ar)}</button>
+      <button type="button" class="pick" data-pick="${id}">${cls==="right"?"✓ صح":cls==="wrong"?"✗ غلط":"هذي الإجابة"}</button>
+    </div>`}).join("");
+  const r=$("res");
+  if(!done){r.className="res";r.innerHTML="";return}
+  const ok=S.picked===S.q;
+  const lead=sp?(ok?"صح عليك! نطقتها 👏":"ولا يهمك! الكلمة هي:"):(ok?"ممتاز! 👏":"قربت! الإجابة الصحيحة:");
+  r.className="res show "+(ok?"good":"bad");
+  r.innerHTML=`<h2>${lead} <span class="en">${esc(q.en)}</span> = ${esc(q.ar)}</h2>
+    <div>جملة تتعلمها:</div>
+    <div class="sent">
+      <button type="button" class="e en" data-sent="en">${spk}${esc(q.se)}</button>
+      <button type="button" class="a" data-sent="ar">${spk}${esc(q.sa)}</button>
+    </div>
+    <button type="button" class="next" id="next">الكلمة الجاية ←</button>`;
+}
+
+function pick(id){
+  if(S.picked!==null)return;
+  S.picked=id;
+  const ok=id===S.q;
+  if(ok){S.score+=10;S.streak++}else{S.streak=0}
+  render();
+  const q=W[S.q];
+  sayWord(q,"en");
+  $("next")?.focus({preventScroll:true});
+}
+
+const norm=t=>t.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function matches(heard,target){
+  const h=norm(heard),t=norm(target);if(!h)return false;
+  if((" "+h+" ").includes(" "+t+" "))return true;
+  const hw=h.split(" "),tw=t.split(" "),n=tw.length;
+  for(let i=0;i+n<=hw.length;i++){const g=hw.slice(i,i+n).join(" ");if(lev(g,t)<=(t.length>4?1:0))return true;
+    if(g===t+"s"||g+"s"===t)return true}
+  return false;
+}
+function check(){
+  const q=W[S.q];S.said=finalTxt.trim();$("heard").textContent=S.said;
+  if(matches(S.said,q.en)){stopMic();S.picked=S.q;S.score+=10+(S.tries===0?5:0);S.streak++;try{document.activeElement.blur()}catch(e){}render();sayWord(q,"en");$("next")?.focus({preventScroll:true})}
+  else{S.tries++;$("mhint").textContent="قريب! اسمعها من الزر الأزرق فوق وجرّب مرة ثانية.";}
+}
+let kb=false;
+function useKeyboard(){kb=true;$("typeF").hidden=false;$("mic").hidden=true;$("heard").hidden=true;const i=$("said");i.value="";i.focus()}
+function typed(final){
+  if(S.picked!==null)return;
+  const v=$("said").value,q=W[S.q];
+  if(matches(v,q.en)){finalTxt=v;check()}
+  else if(final&&v.trim()){S.tries++;$("mhint").textContent="مو هي! قلت «"+v.trim()+"». اسمعها من الزر الأزرق وجرّب مرة ثانية.";$("said").select()}
+}
+function stopMic(){if(rec&&listening){try{rec.abort()}catch(e){}listening=false;$("mic").classList.remove("on");return}if(D&&listening){listening=false;D.stop().catch(()=>{})}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function srStart(){
+  try{T&&T.stop()}catch(e){}try{cur&&cur.pause()}catch(e){}
+  finalTxt="";S.said="";$("heard").textContent="";$("mhint").textContent="أسمعك… قل الكلمة";
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+  let got=false;
+  rec.onresult=e=>{
+    const r=e.results[e.results.length-1];
+    if(!r.isFinal){$("heard").textContent=r[0].transcript;return}
+    got=true;const q=W[S.q];let best=r[0].transcript;
+    for(let i=0;i<r.length;i++)if(matches(r[i].transcript,q.en)){best=r[i].transcript;break}
+    finalTxt=best;check();
+  };
+  rec.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted"){useKeyboard()}};
+  rec.onend=()=>{listening=false;$("mic").classList.remove("on");if(!got&&S.picked===null&&!kb)$("mhint").textContent="ما سمعت شي، اضغط الميكروفون وجرّب مرة ثانية."};
+  let heard=false;rec.onaudiostart=()=>{heard=true};
+  try{rec.start();listening=true;$("mic").classList.add("on")}catch(e){useKeyboard();return}
+  const me=rec;setTimeout(()=>{if(rec===me&&!heard&&!got){try{me.abort()}catch(e){}listening=false;$("mic").classList.remove("on");useKeyboard()}},3500);
+}
+function micClick(){
+  if(!D){if(listening&&rec){try{rec.stop()}catch(e){}return}if(SR){srStart();return}useKeyboard();return}
+  if(listening){stopMic();return}
+  finalTxt="";S.said="";$("heard").textContent="";$("mhint").textContent="أسمعك… قل الكلمة";
+  try{T&&T.stop()}catch(e){}try{cur&&cur.pause()}catch(e){}
+  D.start().catch(err=>{const c=err&&err.code||err;$("mhint").textContent=c==="not_granted"?"ما سمحت للميكروفون، فما أقدر أسمعك.":"ما اشتغل الميكروفون، جرّب مرة ثانية."});
+}
+$("typeF").addEventListener("submit",e=>{e.preventDefault();typed(true)});
+$("said").addEventListener("input",()=>typed(false));
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="listen"||b.id==="listenAr")return sayWord(W[S.q],b.dataset.l);
+  if(b.id==="next")return newRound(true);
+  if(b.id==="mic")return micClick();
+  if(b.id==="hint"){S.hint=Math.min(S.hint+1,W[S.q].en.length);return render()}
+  if(b.id==="reveal"){stopMic();S.picked=-1;S.streak=0;render();sayWord(W[S.q],"en");return}
+  if(b.dataset.mode){S.mode=b.dataset.mode;return newRound(false)}
+  if(b.dataset.cat){S.cat=b.dataset.cat;return newRound(true)}
+  if(b.dataset.say)return sayWord(W[+b.dataset.say],b.dataset.l);
+  if(b.dataset.sent)return saySent(W[S.q],b.dataset.sent);
+  if(b.dataset.pick)return pick(+b.dataset.pick);
+});
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{
+  if(d&&typeof d.score==="number"&&W[d.q]&&Array.isArray(d.opts)&&d.opts.every(i=>W[i])){S={...S,...d};render()}
+  else newRound(false);
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
