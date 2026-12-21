@@ -81,7 +81,8 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgb(224 69 58/.6)}100%{box-shadow:0 0 0 22px rgb(224 69 58/0)}}
 .heard{min-height:56px;border-radius:16px;background:light-dark(#f3ecdc,#1d2f28);padding:10px 14px;font-size:22px;font-weight:600;margin:0 0 10px}
 .heard:empty::before{content:"هنا يطلع اللي قلته";color:var(--soft);font-size:16px;font-family:"Baloo Bhaijaan 2",sans-serif}
-.type{margin:0 0 10px}.trow{display:flex;gap:8px;margin-top:6px}
+.type{margin:0 0 10px}
+.open{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;background:var(--en);color:#fff;font-weight:800;text-decoration:none;padding:8px 14px;margin-bottom:8px}.trow{display:flex;gap:8px;margin-top:6px}
 .trow input{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;padding:0 14px;text-align:left}
 .trow input:focus{outline:3px solid var(--sun);border-color:transparent}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -121,6 +122,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 32px}
       <button type="button" class="mic" id="mic" aria-label="اضغط وانطق الكلمة بالإنجليزي"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
       <div class="heard en" id="heard" aria-live="polite"></div>
       <form class="type" id="typeF" hidden>
+        <a class="open" id="openOut" href="https://htmlpreview.github.io/?https://github.com/khrbtbwk-ai/engilsh-game/blob/main/index.html" target="_blank" rel="noopener">🎤 افتح اللعبة في المتصفح عشان تتكلم على طول</a>
         <p class="hint">على الجوال: اضغط في المربع، وبعدين اضغط زر المايك 🎤 اللي في الكيبورد وانطق الكلمة.</p>
         <div class="trow"><input id="said" class="en" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="tap here and speak" aria-label="انطق أو اكتب الكلمة بالإنجليزي"><button type="submit" class="ghost">تحقّق</button></div>
       </form>
@@ -319,7 +321,7 @@ function check(){
   else{S.tries++;$("mhint").textContent="قريب! اسمعها من الزر الأزرق فوق وجرّب مرة ثانية.";}
 }
 let kb=false;
-function useKeyboard(){kb=true;$("typeF").hidden=false;$("mic").hidden=true;$("heard").hidden=true;const i=$("said");i.value="";i.focus()}
+function useKeyboard(){kb=true;if(location.hostname.endsWith("github.io"))$("openOut").hidden=true;$("typeF").hidden=false;$("mic").hidden=true;$("heard").hidden=true;const i=$("said");i.value="";i.focus()}
 function typed(final){
   if(S.picked!==null)return;
   const v=$("said").value,q=W[S.q];
