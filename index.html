@@ -270,10 +270,11 @@ let S={score:0,streak:0,cat:"all",round:0,q:null,opts:[],picked:null,mode:"speak
 let cur=null;
 let VO=[];const lv=()=>{try{VO=speechSynthesis.getVoices()}catch(e){}};try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
 let VK="man";try{VK=localStorage.getItem("voiceKind")||"man"}catch(e){}
-const VP={man:{pitch:1,rate:.85,claude:"rounded"},boy:{pitch:1.3,rate:.9,claude:"glassy"},woman:{pitch:1.2,rate:.88,claude:"buttery"},girl:{pitch:1.45,rate:.9,claude:"airy"}};
+const VP={man:{pitch:.85,rate:.88,claude:"rounded"},boy:{pitch:1.55,rate:.95,claude:"glassy"},woman:{pitch:1.2,rate:.9,claude:"buttery"},girl:{pitch:1.8,rate:.95,claude:"airy"}};const KIDX={man:0,woman:1,boy:2,girl:3};
 const MALE=/male(?!.*female)|david|mark|guy|james|daniel|fred|alex|hamed|naayf|tarik|maged|-x-.*(iol|iom|tpd)/i,FEMALE=/female|zira|samantha|susan|hazel|aria|jenny|hoda|salma|laila|zariyah|google/i;
 function devVoice(lang){const pre=lang==="ar"?"ar":"en";const vs=VO.filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(pre));
   const want=VK==="man"?MALE:FEMALE,g=vs.filter(v=>want.test(v.name)&&!(VK==="man"&&FEMALE.test(v.name)&&!/male/i.test(v.name)));
+  if(!g.length&&vs.length>1){const srt=vs.slice().sort((a,b)=>a.name.localeCompare(b.name));return srt[KIDX[VK]%srt.length]}
   const pickFrom=g.length?g:vs;
   return pickFrom.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-")))||pickFrom[0];
   return vs.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-"))&&/google/i.test(v.name))||vs.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-")))||vs[0]}
@@ -308,10 +309,12 @@ function saveRec(k,blob){MY.set(k,blob);try{DB&&DB.transaction("rec","readwrite"
 function playMine(k){const b=MY.get(k);if(!b)return false;try{T&&T.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.pause()}catch(e){}
   try{const a=new Audio(URL.createObjectURL(b));cur=a;a.play().catch(()=>{});return true}catch(e){return false}}
 let MR=null,recKey=null,recTimer=null;
-function recUI(){const q=W[S.q];if(!q)return;for(const [id,l,n] of [["recEn","en","إنجليزي"],["recAr","ar","عربي"]]){const b=$(id),k=q.id+"-"+l,on=MR&&recKey===k;
-  b.classList.toggle("on",!!on);b.classList.toggle("has",MY.has(k));b.textContent=on?"⏹️ وقّف التسجيل":(MY.has(k)?"🎙️ عيد تسجيل "+n:"🎙️ سجّل صوتك "+n)}}
+const VNAME={man:"الرجّال",boy:"الولد",woman:"الحرمة",girl:"البنت"};
+const rk=(id,l)=>VK+":"+id+"-"+l;
+function recUI(){const q=W[S.q];if(!q)return;for(const [id,l,n] of [["recEn","en","إنجليزي"],["recAr","ar","عربي"]]){const b=$(id),k=rk(q.id,l),on=MR&&recKey===k;
+  b.classList.toggle("on",!!on);b.classList.toggle("has",MY.has(k));b.textContent=on?"⏹️ وقّف التسجيل":(MY.has(k)?"🎙️ عيد صوت "+VNAME[VK]+" "+n:"🎙️ سجّل صوت "+VNAME[VK]+" "+n)}}
 async function recClick(l){
-  const q=W[S.q],k=q.id+"-"+l;
+  const q=W[S.q],k=rk(q.id,l);
   if(MR){const same=recKey===k;try{MR.stop()}catch(e){}if(same)return}
   try{stopMic()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
   let stream;
@@ -323,7 +326,7 @@ async function recClick(l){
   MR.start();$("rechint").textContent="🔴 تسجّل الحين… قل «"+(l==="en"?q.en:q.ar)+"» وبعدين اضغط وقّف";recUI();
   recTimer=setTimeout(()=>{try{MR&&MR.stop()}catch(e){}},5000);
 }
-const sayWord=(w,l)=>{if(playMine(w.id+"-"+l))return;play(w.id+"-"+l,l==="en"?w.en:w.ar,l)};
+const sayWord=(w,l)=>{if(playMine(rk(w.id,l)))return;play(w.id+"-"+l,l==="en"?w.en:w.ar,l)};
 const saySent=(w,l)=>play(w.id+(l==="en"?"-se":"-sa"),l==="en"?w.se:w.sa,l);
 
 function pool(){return S.cat==="all"?W:W.filter(w=>w.c===S.cat)}
@@ -447,7 +450,7 @@ function micClick(){
   try{T&&T.stop()}catch(e){}try{cur&&cur.pause()}catch(e){}
   D.start().catch(err=>{const c=err&&err.code||err;$("mhint").textContent=c==="not_granted"?"ما سمحت للميكروفون، فما أقدر أسمعك.":"ما اشتغل الميكروفون، جرّب مرة ثانية."});
 }
-{const vsel=$("voiceSel");vsel.value=VK;vsel.addEventListener("change",()=>{VK=vsel.value;try{localStorage.setItem("voiceKind",VK)}catch(e){}sayWord(W[S.q],"en")})}
+{const vsel=$("voiceSel");vsel.value=VK;vsel.addEventListener("change",()=>{VK=vsel.value;try{localStorage.setItem("voiceKind",VK)}catch(e){}recUI();sayWord(W[S.q],"en")})}
 $("typeF").addEventListener("submit",e=>{e.preventDefault();typed(true)});
 $("said").addEventListener("input",()=>typed(false));
 document.addEventListener("click",e=>{
