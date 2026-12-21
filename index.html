@@ -220,6 +220,10 @@ let S={score:0,streak:0,cat:"all",round:0,q:null,opts:[],picked:null,mode:"speak
 
 // ---- sound: recorded clips first, device voice as backup ----
 let cur=null;
+let VO=[];const lv=()=>{try{VO=speechSynthesis.getVoices()}catch(e){}};try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+function devVoice(lang){const pre=lang==="ar"?"ar":"en";const vs=VO.filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(pre));
+  return vs.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-"))&&/google/i.test(v.name))||vs.find(v=>/^ar-SA|^en-US/i.test(v.lang.replace("_","-")))||vs[0]}
+function devSay(text,lang,v){try{const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=lang==="en"?.8:.9;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
 function tts(text,lang){
   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-SA":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
@@ -230,6 +234,8 @@ let finalTxt="";
 function play(file,text,lang){
   if(T){try{T.stop()}catch(e){}
     T.speak(text,{language:lang,rate:lang==="en"?.85:1}).catch(()=>clip(file,text,lang));return}
+  try{cur&&cur.pause()}catch(e){}
+  const v=devVoice(lang);if(v&&devSay(text,lang,v))return;
   clip(file,text,lang);
 }
 function clip(file,text,lang){
@@ -311,7 +317,7 @@ function matches(heard,target){
   const h=norm(heard),t=norm(target);if(!h)return false;
   if((" "+h+" ").includes(" "+t+" "))return true;
   const hw=h.split(" "),tw=t.split(" "),n=tw.length;
-  for(let i=0;i+n<=hw.length;i++){const g=hw.slice(i,i+n).join(" ");if(lev(g,t)<=(t.length>4?1:0))return true;
+  for(let i=0;i+n<=hw.length;i++){const g=hw.slice(i,i+n).join(" ");if(lev(g,t)<=(t.length>=7?2:t.length>=4?1:0))return true;
     if(g===t+"s"||g+"s"===t)return true}
   return false;
 }
